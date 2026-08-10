@@ -46,7 +46,7 @@
 
 ```bash
 # 零依赖，Python 3.8+ 即可
-git clone https://github.com/xiyisen/api-gateway-verifier
+git clone https://github.com/eason2026/api-gateway-verifier
 cd api-gateway-verifier
 
 # 离线自测

@@ -24,7 +24,7 @@ import urllib.error
 
 DEFAULT_TIMEOUT = 60
 MAX_RETRIES = 2  # 网络抖动/连接被掐断时重试次数
-USER_AGENT = "api-gateway-verifier/1.0 (https://github.com/xiyisen/api-gateway-verifier)"
+USER_AGENT = "api-gateway-verifier/1.0 (https://github.com/eason2026/api-gateway-verifier)"
 
 
 # ---------------------------------------------------------------- HTTP client
