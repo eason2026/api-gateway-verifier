@@ -2,7 +2,22 @@
 
 第三方 API 网关 / 中转站 **模型真伪测评工具**。四层探测判断"你买的 Key 背后是不是真模型"，输出 markdown 或通缉令风 HTML 报告，支持官方 vs 中转对比。
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
+[![零依赖](https://img.shields.io/badge/依赖-零依赖%20stdlib-green.svg)](https://github.com/eason2026/api-gateway-verifier)
+[![repo](https://img.shields.io/badge/星星-欢迎⭐-brightgreen.svg)](https://github.com/eason2026/api-gateway-verifier)
+
 > ⚠️ 学术背景：CISPA 研究（[arXiv:2603.01919](https://arxiv.org/pdf/2603.01919)）实测 45.83% 中转端点指纹验证失败、性能偏差最高 47%。中转站模型替换/降级是真实且普遍的问题。本工具是其轻量落地版——**零依赖、中文题集、自动判分、可 cron 巡检**。
+
+## 截图
+
+**中转站 → 通缉令风报告**（数据驱动，千台千面）
+
+![通缉令示例](assets/verdict-example.png)
+
+**官方直连 → 真身大佬版**
+
+![官方直连示例](assets/official-example.png)
 
 ## 核心设计
 

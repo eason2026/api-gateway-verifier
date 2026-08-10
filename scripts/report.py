@@ -412,10 +412,11 @@ def _interrogation(probes, model, flops):
     return lines
 
 
-def render_html_verdict(results):
+def render_html_verdict(results, anon=False):
     """中转站"嫌疑人通缉令"版 HTML——完全数据驱动，千台千面。
 
     results: run_all() 的返回值 dict。
+    anon=True: 隐藏案发地点与官方地址（完全匿名，用于示例/分享）。
     """
     r = results
     probes = r["probes"]
@@ -426,7 +427,9 @@ def render_html_verdict(results):
     # 活的验真身目标：按自称模型名解析官方地址
     from chinese_questions import get_official_target
     off_name, off_url = get_official_target(model)
-    if off_url:
+    if anon:
+        official_hint = ""
+    elif off_url:
         official_hint = (
             f'<div class="loc" style="margin-top:6px;color:var(--green);">'
             f'真身参照：自称「{model}」的官方地址是 <code>{off_url}</code>'
@@ -437,6 +440,12 @@ def render_html_verdict(results):
             f'<div class="loc" style="margin-top:6px;color:var(--yellow);">'
             f'⚠️ 未收录「{model}」的官方档案 —— 无法给出官方地址，请自行核实其官方平台</div>'
         )
+
+    # 案发地点：anon 时整行隐藏（完全匿名）
+    if anon:
+        loc_line = ""
+    else:
+        loc_line = f'<div class="loc">案发地点：<code>{base_url}</code> · 第三方中转站</div>'
 
     cap = probes["capability"]
     s, t = cap.get("score", 0), cap.get("total", 0)
@@ -597,7 +606,7 @@ def render_html_verdict(results):
         <span class="crime-t">涉嫌罪名</span>
         {crime_html}
       </div>
-      <div class="loc">案发地点：<code>{base_url}</code> · 第三方中转站</div>
+      {loc_line}
       {official_hint}
     </div>
   </div>

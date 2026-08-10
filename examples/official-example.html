@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>真身大佬来砸场子了 — deepseek-chat 官方直连确认</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --panel2: #21262d;
+    --border: #30363d; --gold: #f0c14b; --green: #3fb950;
+    --red: #f85149; --text: #c9d1d9; --dim: #8b949e;
+    --font: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font); padding: 40px 20px; min-height: 100vh; }
+  .wrap { max-width: 720px; margin: 0 auto; }
+
+  .hero {
+    border: 2px solid var(--gold); border-radius: 14px; background: var(--panel);
+    overflow: hidden; position: relative;
+    box-shadow: 0 0 40px rgba(240,193,75,0.15);
+  }
+  .hero-top {
+    background: var(--panel2); padding: 8px 16px; display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid var(--gold); font-size: 13px; color: var(--dim);
+  }
+  .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .dot-r { background: #ff5f57; } .dot-y { background: #febc2e; } .dot-g { background: #28c840; }
+  .hero-body { padding: 40px 32px 34px; text-align: center; }
+  .kicker { font-size: 12px; letter-spacing: 3px; color: var(--dim); }
+  h1 { font-size: 30px; font-weight: 700; margin-top: 12px; color: var(--gold); }
+  .sub { margin-top: 10px; color: var(--text); font-size: 15px; }
+  .badge {
+    display: inline-block; margin-top: 18px; background: rgba(240,193,75,0.12);
+    border: 1px solid var(--gold); color: var(--gold); font-size: 15px; font-weight: 700;
+    padding: 10px 24px; border-radius: 40px;
+  }
+  .crowd { margin-top: 22px; font-size: 28px; letter-spacing: 6px; }
+  .crowd-label { font-size: 12px; color: var(--dim); margin-top: 8px; }
+
+  .info { margin-top: 22px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .info-row { display: flex; justify-content: space-between; padding: 13px 20px; border-bottom: 1px dashed var(--border); font-size: 13px; }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .k { color: var(--dim); }
+  .info-row .v { font-weight: 600; }
+
+  .cheers { margin-top: 22px; border: 1px dashed var(--gold); border-radius: 10px; padding: 18px 22px; background: rgba(240,193,75,0.05); }
+  .cheers .t { color: var(--gold); font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+  .cheers p { font-size: 13px; line-height: 2; }
+  .cheers .em { color: var(--gold); font-weight: 700; }
+
+  .footer { margin-top: 28px; text-align: center; color: var(--dim); font-size: 11px; line-height: 2; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-top">
+      <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+      <span style="margin-left:6px">verifier — 官方直连确认</span>
+    </div>
+    <div class="hero-body">
+      <div class="kicker">OFFICIAL ENDPOINT · CONFIRMED</div>
+      <h1>👑 真身大佬来砸场子了！</h1>
+      <div class="sub"><b>deepseek-chat</b> · DeepSeek 官方 · 官方直连</div>
+      <div class="badge">✅ 确认真身 —— 连官方 URL 就是真身</div>
+      <div class="crowd">🧑‍🤝‍🧑 👀 👀 👀 📣</div>
+      <div class="crowd-label">↑ 强势围观群众 ↑</div>
+    </div>
+  </div>
+
+  <div class="info">
+    <div class="info-row"><span class="k">被测端点</span><span class="v">https://api.deepseek.com/v1</span></div>
+    <div class="info-row"><span class="k">声明模型</span><span class="v">deepseek-chat</span></div>
+    <div class="info-row"><span class="k">端点性质</span><span class="v" style="color:var(--gold);">官方直连（DeepSeek 官方）</span></div>
+    <div class="info-row"><span class="k">测评时间</span><span class="v">2026-08-06 19:57:28</span></div>
+    <div class="info-row"><span class="k">四层探测</span><span class="v" style="color:var(--dim);">免测 —— 白名单直判</span></div>
+  </div>
+
+  <div class="cheers">
+    <div class="t">📣 围观群众发言</div>
+    <p>
+      "大佬大佬！真身真身！"<br>
+      "学到了——原来 <span class="em">连官方 URL 就是真身</span>，根本不用测。"<br>
+      "隔壁中转站还在被审呢，这待遇差距…（小声）"<br>
+      <span style="color:var(--dim);">（Key 有效性已验证：chat 请求成功 ✓）</span>
+    </p>
+  </div>
+
+  <div class="footer">
+    报告由 api-gateway-verifier 自动生成 · 官方直连判定基于 URL 白名单，不保证账号额度/限流状态 · MIT License
+  </div>
+</div>
+</body>
+</html>
