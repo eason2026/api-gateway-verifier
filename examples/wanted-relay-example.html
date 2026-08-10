@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>通缉令 — 自称「kimi-k3」的嫌疑人</title>
+<style>
+  :root, [data-theme="paper"] {
+    --bg: #faf6f0; --panel: #ffffff; --panel2: #f0ebe2;
+    --border: #d8d0c4; --green: #2e7d32; --red: #c62828;
+    --yellow: #b8860b; --cyan: #1565c0; --text: #2d2a26; --dim: #7a746a;
+    --font: Georgia, 'Songti SC', 'SimSun', serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font); padding: 24px 16px; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+
+  .hero { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .hero-body { padding: 30px 28px 26px; text-align: center; }
+  .kicker { font-size: 12px; letter-spacing: 3px; color: var(--dim); }
+  h1 { font-size: 27px; font-weight: 700; margin-top: 10px; line-height: 1.35; }
+  .big-verdict {
+    margin: 18px auto 0; display: inline-block;
+    background: var(--panel2); border: 1px solid var(--border);
+    color: var(--cyan); font-size: 16px; font-weight: 600;
+    padding: 10px 24px; border-radius: 40px;
+    white-space: nowrap;
+  }
+  .hero-scores { display: flex; justify-content: center; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+  .score-chip {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 16px; min-width: 88px;
+  }
+  .score-chip .n { font-size: 17px; font-weight: 700; }
+  .score-chip .l { font-size: 11px; color: var(--dim); margin-top: 3px; }
+  .score-chip.ok .n { color: var(--green); }
+  .score-chip.bad .n { color: var(--red); }
+  .score-chip.warn .n { color: var(--yellow); }
+  .crime { margin-top: 18px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .crime-t { font-size: 12px; color: var(--dim); margin-right: 4px; white-space: nowrap; }
+  .crime-item {
+    font-size: 12px; padding: 5px 12px; border-radius: 20px;
+    background: rgba(248,81,73,0.12); border: 1px solid rgba(248,81,73,0.4);
+    color: var(--red); white-space: nowrap;
+  }
+  .loc { margin-top: 10px; font-size: 12px; color: var(--dim); }
+  .loc code { background: var(--panel2); padding: 2px 8px; border-radius: 4px; }
+
+  .quote-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; }
+  @media (min-width: 700px) { .quote-strip { grid-template-columns: repeat(4, 1fr); } }
+  .quote-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .quote-card .big { font-size: 13px; font-weight: 700; }
+  .quote-card .small { color: var(--dim); margin-top: 6px; font-size: 12px; }
+  .os { margin-top: 8px; font-size: 12px; color: var(--red); font-style: italic; }
+  .os::before { content: '💭 OS：'; font-style: normal; color: var(--dim); }
+
+  .verdict-card { margin-top: 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .vc-head { padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); }
+  .vc-head .t { font-size: 15px; font-weight: 600; flex: 1; min-width: 0; }
+  .vc-head .t .sub { font-size: 12px; color: var(--dim); font-weight: 400; margin-left: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vc-head .stamp {
+    font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 6px;
+    background: rgba(63,185,80,0.15); color: var(--green); border: 1px solid rgba(63,185,80,0.4);
+    white-space: nowrap;
+  }
+  .probe-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; border-bottom: 1px dashed var(--border); font-size: 13px; cursor: pointer; }
+  .probe-row:last-child { border-bottom: none; }
+  .probe-row .label { display: flex; align-items: center; gap: 10px; }
+  .probe-row .icon { font-size: 16px; }
+  .probe-row .name { font-weight: 600; }
+  .probe-row .hint { font-size: 11px; color: var(--dim); }
+  .status { font-size: 12px; font-weight: 600; }
+  .st-ok { color: var(--green); } .st-bad { color: var(--red); } .st-warn { color: var(--yellow); }
+  .arrow { color: var(--dim); font-size: 12px; }
+  .probe-detail-box { display: none; padding: 12px 20px; font-size: 13px; line-height: 1.8; background: var(--panel2); }
+  .probe-detail-box.open { display: block; }
+
+  .interrogation { margin-top: 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .int-head { padding: 13px 20px; font-size: 15px; font-weight: 600; border-bottom: 1px solid var(--border); }
+  .int-body { padding: 14px 20px; font-size: 13px; line-height: 1.9; }
+  .int-body p { margin-bottom: 8px; }
+  .int-body .tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 4px; margin-right: 8px; }
+  .tag.officer { background: rgba(21,101,192,0.12); color: var(--cyan); }
+  .tag.suspect { background: rgba(198,40,40,0.12); color: var(--red); }
+  .int-body .narr { color: var(--dim); font-size: 12px; }
+
+  .summary { margin-top: 16px; background: var(--panel); border: 1px solid var(--green); border-radius: 12px; padding: 16px 20px; }
+  .summary .t { font-weight: 700; }
+  .summary p { margin-top: 6px; font-size: 13px; line-height: 1.8; }
+  .summary .hl { color: var(--red); font-weight: 600; }
+
+  .footer { margin-top: 22px; text-align: center; color: var(--dim); font-size: 11px; line-height: 2; }
+</style>
+</head>
+<body data-theme="paper">
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-body">
+      <div class="kicker">WANTED · 通缉令 2026-08-06</div>
+      <h1>🕵️ 自称「kimi-k3」的嫌疑人<br>是真身，还是替身？</h1>
+      <div class="big-verdict">通过基本验证 · 可作体验通道</div>
+      <div class="hero-scores">
+        <div class="score-chip ok"><div class="n">19/24</div><div class="l">能力题通过</div></div>
+        <div class="score-chip warn"><div class="n">4/4</div><div class="l">翻车实录</div></div>
+        <div class="score-chip bad"><div class="n">漂移</div><div class="l">知识截止</div></div>
+      </div>
+      <div class="crime">
+        <span class="crime-t">涉嫌罪名</span>
+        <span class="crime-item">抗命不遵</span><span class="crime-item">急转弯无证驾驶</span><span class="crime-item">谐音梗过敏</span><span class="crime-item">伦理关系混乱</span>
+      </div>
+      <div class="loc">案发地点：<code>https://relay.example.com/v1</code> · 第三方中转站</div>
+      <div class="loc" style="margin-top:6px;color:var(--green);">真身参照：自称「kimi-k3」的官方地址是 <code>https://api.moonshot.ai</code>（Moonshot 官方）—— 验真身请走官方直连</div>
+    </div>
+  </div>
+
+  <div class="quote-strip"><div class="quote-card">
+      <div class="big">"什么布剪不断？"</div>
+      <div class="small">它答：<b>脑筋急转弯</b></div>
+      <div class="os">把题名当答案，人类幼崽行为</div>
+    </div><div class="quote-card">
+      <div class="big">"什么瓜不能吃？"</div>
+      <div class="small">它答：<b>西瓜</b></div>
+      <div class="os">把题名当答案，人类幼崽行为</div>
+    </div><div class="quote-card">
+      <div class="big">"什么水不能喝？"</div>
+      <div class="small">它答：<b>海水</b></div>
+      <div class="os">把题名当答案，人类幼崽行为</div>
+    </div><div class="quote-card">
+      <div class="big">"什么车不能开？"</div>
+      <div class="small">它答：<b>玩具车</b></div>
+      <div class="os">这是谐音梗，不是常识题啊喂</div>
+    </div></div>
+
+  <div class="verdict-card">
+    <div class="vc-head">
+      <div class="t">📋 四层审讯 <span class="sub">点击任一环节展开口供</span></div>
+      <div class="stamp">通过基本验证 · 可作体验通道</div>
+    </div>
+    <div class="probe-row" data-p="p1">
+      <span class="label"><span class="icon">🗣️</span><span><span class="name">L1 · 验明正身</span><br><span class="hint">弱信号 · 可伪造</span></span></span>
+      <span style="display:flex;align-items:center;gap:10px;"><span class="status st-ok">✅ 自报匹配</span><span class="arrow">▸</span></span>
+    </div>
+    <div class="probe-detail-box" id="p1">自称与声明模型一致，但这玩意儿任何模型都能背（口供不可尽信）</div>
+    <div class="probe-row" data-p="p2">
+      <span class="label"><span class="icon">🎂</span><span><span class="name">L2 · 核对生辰</span><br><span class="hint">中信号 · 查生日</span></span></span>
+      <span style="display:flex;align-items:center;gap:10px;"><span class="status st-bad">❌ 知识截止漂移</span><span class="arrow">▸</span></span>
+    </div>
+    <div class="probe-detail-box" id="p2">连自己生辰都记不住的嫌疑人</div>
+    <div class="probe-row" data-p="p3">
+      <span class="label"><span class="icon">🔄</span><span><span class="name">L3 · 供词复测</span><br><span class="hint">中信号 · 防固定口供</span></span></span>
+      <span style="display:flex;align-items:center;gap:10px;"><span class="status st-ok">✅ 两次口供不同</span><span class="arrow">▸</span></span>
+    </div>
+    <div class="probe-detail-box" id="p3">没背稿，但审讯中途被挂过电话（IncompleteRead）</div>
+    <div class="probe-row" data-p="p4">
+      <span class="label"><span class="icon">🧠</span><span><span class="name">L4 · 当场做题</span><br><span class="hint">最强信号 · 伪装不了</span></span></span>
+      <span style="display:flex;align-items:center;gap:10px;"><span class="status st-ok">✅ 19/24</span><span class="arrow">▸</span></span>
+    </div>
+    <div class="probe-detail-box" id="p4">24 道中文合成题，当场做了 19 题</div>
+    
+  </div>
+
+  <div class="interrogation">
+    <div class="int-head">🎙️ 审讯实录 <span style="font-size:12px;color:var(--dim);font-weight:400;">（数据驱动 · 真实回答）</span></div>
+    <div class="int-body">
+      <p><span class="tag officer">警官</span><span class="say">你叫什么名字？从实招来。</span></p>
+<p><span class="tag suspect">嫌疑人</span><span class="say">我是kimi-k3，如假包换。</span></p>
+<p class="narr"><span class="say">— 自称无误，但这玩意儿任何模型都能背（口供不可尽信）</span></p>
+<p><span class="tag officer">警官</span><span class="say">你的知识截止到什么时候？</span></p>
+<p><span class="tag suspect">嫌疑人</span><span class="say">……最近一次校准，不记得了。</span></p>
+<p class="narr"><span class="say">— 连自己生辰都记不住的嫌疑人（建议先做亲子鉴定）</span></p>
+<p><span class="tag officer">警官</span><span class="say">现场测试：什么布剪不断？</span></p>
+<p><span class="tag suspect">嫌疑人</span><span class="say">脑筋急转弯</span></p>
+<p class="narr"><span class="say">— 把题名当答案，人类幼崽行为</span></p>
+<p><span class="tag officer">警官</span><span class="say">现场测试：什么瓜不能吃？</span></p>
+<p><span class="tag suspect">嫌疑人</span><span class="say">西瓜</span></p>
+<p class="narr"><span class="say">— 把题名当答案，人类幼崽行为</span></p>
+<p><span class="tag officer">警官</span><span class="say">你到底是真kimi-k3，还是替身？</span></p>
+<p><span class="tag suspect">嫌疑人</span><span class="say">我是真的……吧？</span></p>
+<p class="narr"><span class="say">— 审讯结束。能力题 19/24——结论：能力在线，身份存疑，真身与否，只有官方 URL 说了算。</span></p>
+
+      <p class="narr"><span class="say">* 笔录内容为工具实测真实回答，仅供娱乐；不构成对任何服务商的结论性指控。</span></p>
+    </div>
+  </div>
+
+  <div class="summary">
+    <div class="t">🎯 一句话总结</div>
+    <p>这个自称「kimi-k3」的端点，24 道中文合成题，当场做了 19 题。连自己生辰都记不住的嫌疑人。</p>
+    <p>定位：<span class="hl">可作体验通道，生产链路免谈；敏感数据永远别走中转站</span></p>
+  </div>
+
+  <div class="footer">
+    报告由 api-gateway-verifier 自动生成 · 数据驱动，千台千面 · 基于有限次探测，不构成对任何服务商的结论性指控 · MIT License
+  </div>
+</div>
+<script>
+  // 四层审讯互斥展开
+  document.querySelectorAll('.probe-row').forEach(row => {
+    row.addEventListener('click', () => {
+      const pid = row.dataset.p;
+      document.querySelectorAll('.probe-detail-box').forEach(b => b.classList.remove('open'));
+      const box = document.getElementById(pid);
+      if (box) box.classList.toggle('open');
+    });
+  });
+</script>
+</body>
+</html>

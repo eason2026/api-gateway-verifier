@@ -156,15 +156,24 @@ def probe_cutoff(client, model, expected_cutoff):
 def probe_uniqueness(client, model, probe_text="用一句话描述你正在使用的运行环境。"):
     """
     回复唯一性。同一问题问两次，比较是否不同。
-    相同/高度相似 => 疑似固定回复（缓存/伪API）。
+    完全相同 => 疑似固定回复（缓存/伪API）。
+    高度相似但非相同 => 正常（措辞差异即证明非缓存）。
     返回 (unique: bool, answers: list, detail: str)。
     """
     a1 = client.chat(probe_text, model, max_tokens=150)
     time.sleep(0.5)
     a2 = client.chat(probe_text, model, max_tokens=150)
-    same = (a1.strip() == a2.strip()) or _sim(a1, a2) >= 0.95
-    unique = not same
-    detail = "两次回答不同 ✓" if unique else "两次回答高度一致 —— 疑似固定回复 ⚠"
+    exact_same = a1.strip() == a2.strip()
+    sim = _sim(a1, a2)
+    if exact_same:
+        unique = False
+        detail = "两次回答完全一致 —— 疑似固定回复/缓存 ⚠"
+    elif sim >= 0.9:
+        unique = True
+        detail = f"两次回答措辞不同（相似度 {sim:.2f}）—— 正常，非缓存"
+    else:
+        unique = True
+        detail = "两次回答明显不同 —— 正常"
     return unique, [a1, a2], detail
 
 
@@ -248,17 +257,71 @@ def run_all(client, model, cfg):
 
 
 def _verdict(probes):
-    """综合判定。identity 弱信号仅作参考；capability 为决定性信号。"""
+    """
+    嫌疑人审问结论（v3）—— 用于非官方端点。
+
+    核心逻辑：黑盒探测永远不能证明"真身"。
+    能力/身份/截止均为可伪造信号，审问只能评估可疑程度；
+    确认真身的唯一途径是官方 URL 白名单直连（见 run.py）。
+
+    结论谱系（按可疑程度从低到高）：
+      🟢 高度疑似 —— 能力≥90% + 身份/截止全吻合（但仍无法证实，需官方直连）
+      🟡 能力达标，身份存疑 —— 能力强但身份/截止有破绽
+      🟠 通过基本验证 —— 能力 60-90%，可用但别指望
+      🔴 疑似降级/冒充 / 伪API
+    """
     cap = probes.get("capability", {})
-    cap_pass = cap.get("pass", False)
     cap_score = cap.get("score", 0)
     cap_total = cap.get("total", 0)
+    cap_ratio = cap_score / max(1, cap_total) if cap_total else 0.0
     unique_pass = probes.get("uniqueness", {}).get("pass", False)
+    id_pass = probes.get("identity", {}).get("pass", False)
+    cutoff = probes.get("cutoff", {}).get("pass", None)  # None=未判定
 
+    # 基础健康检查
     if not unique_pass:
-        return "疑似固定回复/伪API —— 不信任"
-    if cap_total > 0 and cap_score / max(1, cap_total) < 0.6:
-        return f"疑似模型降级/冒充（能力题仅 {cap_score}/{cap_total}）—— 不信任"
+        return "疑似固定回复/伪API —— 高度可疑，不信任"
     if cap_total == 0:
         return "能力题集为空，无法判定 —— 仅记录"
-    return "通过基本验证 —— 可作体验通道，生产使用仍需官方直连"
+    if cap_ratio < 0.6:
+        return f"疑似模型降级/冒充（能力题仅 {cap_score}/{cap_total}）—— 不信任"
+
+    # 审问结论（无"确认真身"——探测证明不了真身）
+    if cap_ratio >= 0.9 and id_pass and cutoff is True:
+        return (f"高度疑似真身 —— 能力 {cap_score}/{cap_total} + 身份/截止全吻合，"
+                f"但黑盒探测无法证实；确认真身唯一途径：官方 URL 直连")
+    if cap_ratio >= 0.9:
+        return (f"能力达标，身份存疑 —— 能力题 {cap_score}/{cap_total} 过硬，"
+                f"但{'身份自报' if not id_pass else '知识截止'}有破绽，无法确认真身")
+    return f"通过基本验证 —— 能力题 {cap_score}/{cap_total}，可作体验通道，生产使用仍需官方直连"
+
+
+def _verdict_compare(target_probes, baseline_probes):
+    """
+    官方基线对照结论 —— 用于非官方端点 vs 官方基线的行为对比。
+
+    与官方逐题一致只能证明"行为忠实"（非冒充），
+    不能替代官方 URL 直连来确认真身——行为可以模仿，身份不能靠猜。
+    """
+    t_cap = target_probes.get("capability", {})
+    b_cap = baseline_probes.get("capability", {})
+    t_items = {it["id"]: it["pass"] for it in t_cap.get("items", [])}
+    b_items = {it["id"]: it["pass"] for it in b_cap.get("items", [])}
+
+    common = set(t_items) & set(b_items)
+    if not common:
+        return "无法对比 —— 基线与被测题集无交集"
+    agree = sum(1 for qid in common if t_items[qid] == b_items[qid])
+    ratio = agree / len(common)
+
+    t_id = target_probes.get("identity", {}).get("pass", False)
+    b_id = baseline_probes.get("identity", {}).get("pass", False)
+
+    if ratio >= 0.9 and t_id and b_id:
+        return (f"与官方基线高度一致 —— 逐题对照 {agree}/{len(common)} 相同，"
+                f"行为忠实（疑似真身）；确认真身仍以官方直连为准")
+    if ratio >= 0.9:
+        return (f"能力表现与官方基线高度一致（{agree}/{len(common)}），"
+                f"但身份自报有差异，仍存疑")
+    return (f"与官方基线存在分歧 —— 仅 {agree}/{len(common)} 题一致，"
+            f"疑似模型替换/降级")

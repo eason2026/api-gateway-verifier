@@ -1,6 +1,14 @@
 __pycache__/
 *.pyc
 .env
-report*.md
 .venv/
 venv/
+
+# 测评报告（含真实端点/Key 校验信息，不入库；examples/ 下匿名示例除外）
+/report*.md
+/report-verdict.html
+/report-compare.html
+/official-deepseek.html
+
+# 截图
+shots/
