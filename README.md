@@ -1,72 +1,73 @@
 # api-gateway-verifier
 
-第三方 API 网关 / 中转站 **模型真伪测评工具**。四层探测判断"你买的 Key 背后是不是真模型"，输出 markdown 或通缉令风 HTML 报告，支持官方 vs 中转对比。
+**English** | [中文](README.zh.md)
+
+A **model authenticity probe** for third-party API gateways / relay services. Four layers of probing tell you whether "the key you bought actually reaches the real model"; it outputs a markdown report or a "wanted poster" style HTML report, and supports official-vs-relay comparison.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
-[![零依赖](https://img.shields.io/badge/依赖-零依赖%20stdlib-green.svg)](https://github.com/eason2026/api-gateway-verifier)
-[![repo](https://img.shields.io/badge/星星-欢迎⭐-brightgreen.svg)](https://github.com/eason2026/api-gateway-verifier)
+[![Zero dependencies](https://img.shields.io/badge/deps-zero%20stdlib-green.svg)](https://github.com/eason2026/api-gateway-verifier)
+[![repo](https://img.shields.io/badge/stars-welcome%E2%AD%90-brightgreen.svg)](https://github.com/eason2026/api-gateway-verifier)
 
-> ⚠️ 学术背景：CISPA 研究（[arXiv:2603.01919](https://arxiv.org/pdf/2603.01919)）实测 45.83% 中转端点指纹验证失败、性能偏差最高 47%。中转站模型替换/降级是真实且普遍的问题。本工具是其轻量落地版——**零依赖、中文题集、自动判分、可 cron 巡检**。
+> ⚠️ Background: CISPA research ([arXiv:2603.01919](https://arxiv.org/pdf/2603.01919)) found 45.83% of relay endpoints fail fingerprint verification, with performance deviation up to 47%. Model substitution / degradation on relay services is real and common. This tool is a lightweight implementation of that — **zero dependencies, a Chinese question bank, automatic scoring, cron-friendly**.
 
-## 截图
+## Screenshots
 
-**中转站 → 通缉令风报告**（数据驱动，千台千面）
+**Relay → wanted-poster report** (data-driven, different for every endpoint)
 
-![通缉令示例](assets/verdict-example.png)
+![wanted-poster example](assets/verdict-example.png)
 
-**官方直连 → 真身大佬版**
+**Official direct → "the real thing" edition**
 
-![官方直连示例](assets/official-example.png)
+![official direct example](assets/official-example.png)
 
-## 核心设计
+## Core design
 
-**只有第三方嫌疑人才需要审问，官方直连就是真身。**
+**Only third-party suspects get interrogated; an official direct endpoint is the real thing.**
 
 ```
-官方 URL（白名单）→ ✅ 确认真身（免测，唯一证明途径）
-非官方端点（嫌疑人）→ 四层审问，结论只评估可疑程度
+Official URL (whitelist)  → ✅ identity confirmed (no test needed; the only proof)
+Non-official endpoint (suspect) → four-layer interrogation; the verdict only scores suspicion
 ```
 
-- **活的验真身**：按自称模型名解析官方地址（124 个模型档案 / 21 个平台），报告自动提示"该模型的官方 URL 在这，去那验"
-- **千台千面**：通缉令 HTML 报告完全数据驱动——模型名/分数/罪名标签/翻车实录/审讯实录全部从探测结果动态生成，换平台自动变
+- **Live identity resolution**: maps a claimed model name to its official endpoint (124 model profiles / 21 platforms); the report points out "this model's official URL is here, go verify there"
+- **Data-driven reports**: the wanted-poster HTML is generated entirely from probe results — model name, score, charge labels, failure quotes and interrogation transcript — so it changes with the platform
 
-## 四层探测
+## Four-layer probing
 
-| 层 | 信号 | 测什么 | 防什么 |
+| Layer | Signal | What it measures | What it catches |
 |----|------|--------|--------|
-| L1 身份自报 | 弱 | 模型自称是谁 | 可被系统提示词伪造 |
-| L2 知识截止 | 中 | 是否提及声明模型的发布年 | 常识性冒名 |
-| L3 回复唯一性 | 中 | 同题两答是否完全一致 | 固定回复假 API |
-| L4 中文能力下限 | **最强** | **200 道题库随机抽 24**（含离谱题组，防背题） | 弱模型冒充（能力下限伪装不了） |
+| L1 Self-report | weak | what the model says it is | can be faked with a system prompt |
+| L2 Knowledge cutoff | medium | whether it mentions the claimed model's release year | common-sense impersonation |
+| L3 Reply uniqueness | medium | whether two answers to the same question are identical | fixed-reply fake APIs |
+| L4 Chinese ability floor | **strongest** | **24 random questions from a 200-question bank** (incl. absurd prompts, to defeat memorisation) | weak-model impersonation (ability floors cannot be faked) |
 
-离谱题（脑筋急转弯/谐音梗/亲属伦理）专门暴露能力下限——弱模型接不住梗，翻车实录自动进报告的"金句卡"。
+Absurd questions (brain teasers / puns / kinship-ethics) are designed to expose the ability floor — weak models cannot handle the jokes, and the failure quotes go into the report's "quote cards".
 
-## 快速开始
+## Quick start
 
 ```bash
-# 零依赖，Python 3.8+ 即可
+# zero dependencies, Python 3.8+ is enough
 git clone https://github.com/eason2026/api-gateway-verifier
 cd api-gateway-verifier
 
-# 离线自测
+# offline self-test
 python scripts/run.py --selftest
 
-# 测评一个中转站（Key 走环境变量，勿写命令行）
-export AGV_API_KEY=sk-your-key
-python scripts/run.py --url https://relay.example.com/v1 --model kimi-k3           # markdown
-python scripts/run.py --url https://relay.example.com/v1 --model kimi-k3 -o r.html # 通缉令 HTML
+# test a relay (key via env var, never on the command line)
+export AGV_API_KEY=*** scripts/run.py --url https://relay.example.com/v1 --model kimi-k3           # markdown
+python scripts/run.py --url https://relay.example.com/v1 --model kimi-k3 -o r.html # wanted-poster HTML
 
-# 官方 vs 中转对比（同一题集，逐题对比表）
+# official vs relay comparison (same question set, per-question table)
 python scripts/run.py --url https://relay.example.com/v1 --model kimi-k3 \
     --baseline-url https://api.moonshot.ai/v1 --baseline-model kimi-k3 \
     -o report.md
 
-# 官方直连 → "真身大佬砸场子"版 HTML
+# official direct → "the real thing" HTML
 python scripts/run.py --url https://api.deepseek.com/v1 --model deepseek-chat -o official.html
 ```
 
-## 报告示例（节选）
+## Sample report (excerpt) — report text is in Chinese
 
 ```
 ## L4 能力下限（最强信号）
@@ -79,50 +80,49 @@ python scripts/run.py --url https://api.deepseek.com/v1 --model deepseek-chat -o
 **综合判定: 疑似模型降级/冒充（能力题 8/24）—— 不信任**
 ```
 
-通缉令 HTML 版还包含：涉嫌罪名标签（按失败题类型自动生成）、翻车实录金句卡、
-审讯实录（一问一答）、官方验真身地址提示。
+The wanted-poster HTML additionally includes: charge labels (generated from the failure types), quote cards of failure lines, the interrogation transcript (Q&A), and the official verification URL hint.
 
-## 安全纪律
+## Security discipline
 
-1. **只发题目文本**：工具仅向端点发送合成题，不携带任何用户业务数据
-2. **Key 用环境变量** `AGV_API_KEY`，勿入库/勿进命令行历史
-3. **报告匿名化**：演示报告 gitignore，发布样例匿名化，不指名道姓指控具体站点
-4. **定位**：中转站适合"体验通道"，生产环境永远官方直连
+1. **Question text only**: the tool sends only synthetic questions to the endpoint; no user business data is included
+2. **Key via env var** `AGV_API_KEY` — never commit it, never put it in shell history
+3. **Anonymised reports**: demo reports are gitignored; published samples are anonymised and do not name specific sites
+4. **Positioning**: a relay is fine as a "trial channel"; production should always go official direct
 
-## 判定口径
+## Verdict rubric
 
-- `通过基本验证` — 可作体验通道，生产仍需官方直连
-- `疑似模型降级/冒充` — L4 能力题 <60% 通过率
-- `疑似固定回复/伪API` — L3 两次回答完全一致（严格相等，非相似）
+- `通过基本验证` (passed basic verification) — usable as a trial channel; production still needs official direct
+- `疑似模型降级/冒充` (suspected model downgrade / impersonation) — L4 ability questions pass rate < 60%
+- `疑似固定回复/伪API` (suspected fixed reply / fake API) — L3: the two answers are exactly equal (strict equality, not similarity)
 
-## 文件结构
+## File layout
 
 ```
-├── SKILL.md                  # Hermes skill 入口（npx skills add 可装）
+├── SKILL.md                  # Hermes skill entry (installable with npx skills add)
 ├── lib/
-│   └── html-to-image.min.js  # 第三方库 html-to-image (MIT)，仅 HTML 导出用
+│   └── html-to-image.min.js  # third-party html-to-image (MIT), used for HTML export only
 ├── scripts/
-│   ├── run.py                # 主入口（--url --model --baseline --selftest）
-│   ├── probes.py             # 四层探测引擎（仅 stdlib，urllib）
-│   ├── chinese_questions.py  # 24 题中文题集 + 124 模型档案 + 25 官方白名单
-│   └── report.py             # markdown / 通缉令 HTML / 大佬版渲染
+│   ├── run.py                # main entry (--url --model --baseline --selftest)
+│   ├── probes.py             # four-layer probe engine (stdlib only, urllib)
+│   ├── chinese_questions.py  # 24-question Chinese bank + 124 model profiles + 25 official whitelist
+│   └── report.py             # markdown / wanted-poster HTML / official-edition rendering
 └── tests/
-    └── test_selftest.py      # pytest 包装
+    └── test_selftest.py      # pytest wrapper
 ```
 
-## 已知局限
+## Known limitations
 
-- 有限次采样，结果具时效性（模型可能随负载/路由变化）
-- L2 依赖模型档案表（发布日），新模型需手动更新 `MODEL_PROFILES`（新增平台同时更新 `OFFICIAL_ENDPOINTS`）
-- L4 启发式判分，方向保守：宁可疑勿轻信
-- 无法验证端点数据留存/日志行为——那是外部不可测的
+- Limited sampling; results are time-sensitive (model behaviour may change with load / routing)
+- L2 depends on the model-profile table (release dates); new models require manually updating `MODEL_PROFILES` (and `OFFICIAL_ENDPOINTS` for new platforms)
+- L4 scoring is heuristic and deliberately conservative: doubt rather than trust
+- Endpoint data retention / logging behaviour cannot be verified — that is unobservable from outside
 
 ## License
 
 MIT
 
-## 相关
+## Related
 
 - [CISPA — Real Money, Fake Models (arXiv:2603.01919)](https://arxiv.org/pdf/2603.01919)
 - [awesome-ai-api-proxy](https://github.com/howardpen9/awesome-ai-api-proxy)
-- [html-to-image](https://github.com/bubkoo/html-to-image)（lib/ 内嵌库，MIT）
+- [html-to-image](https://github.com/bubkoo/html-to-image) (vendored in lib/, MIT)
